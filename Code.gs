@@ -267,7 +267,7 @@ function archiveClosedBookings(yearStr) {
     const ngayDi = row[6] instanceof Date
       ? Utilities.formatDate(row[6], Session.getScriptTimeZone(), 'yyyy-MM-dd')
       : String(row[6] || '');
-    const isLocked = String(row[28] || '') === 'TRUE';
+    const isLocked = isTrue(row[28]);
     if (ngayDi.startsWith(targetYear) && isLocked) {
       archiveRows.push(row);
     } else {
@@ -412,6 +412,10 @@ function getSheetData(sheetName) {
   });
 }
 
+function isTrue(val) {
+  return String(val || '').trim().toUpperCase() === 'TRUE';
+}
+
 function appendAuditLog(user, action, targetSheet, recordId, detail) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_NAMES.AUDIT_LOG);
@@ -451,11 +455,15 @@ function checkPermission(user, allowedRoles) {
 // ============================================================================
 
 function apiLogin(username, password) {
-  const users = getSheetData(SHEET_NAMES.USERS);
+  let users = getSheetData(SHEET_NAMES.USERS);
+  if (users.length === 0) {
+    initDatabase();
+    users = getSheetData(SHEET_NAMES.USERS);
+  }
   const found = users.find(u =>
-    u.username.toLowerCase() === String(username).trim().toLowerCase() &&
-    u.password === String(password).trim() &&
-    u.active === 'TRUE'
+    String(u.username || '').trim().toLowerCase() === String(username).trim().toLowerCase() &&
+    String(u.password || '').trim() === String(password).trim() &&
+    isTrue(u.active)
   );
   if (!found) {
     return { success: false, message: 'Sai tên đăng nhập hoặc mật khẩu!' };
@@ -657,7 +665,7 @@ function apiSaveBooking(user, payload) {
   if (payload.booking_id) {
     const existing = rows.find(r => r.booking_id === payload.booking_id);
     if (!existing) throw new Error('Không tìm thấy Booking: ' + payload.booking_id);
-    if (existing.is_locked === 'TRUE' && user.role !== 'ADMIN') {
+    if (isTrue(existing.is_locked) && user.role !== 'ADMIN') {
       throw new Error('Booking này đã bị khóa do Kế toán/Hóa đơn đã chốt. Chỉ Admin mới có thể mở khóa!');
     }
 
