@@ -1889,7 +1889,7 @@
     Object.values(codeGroups).forEach(arr => arr.sort((a, b) => (a.ngay_di || '').localeCompare(b.ngay_di || '')));
 
     tbody.innerHTML = pageList.map((b, idx) => {
-      const locked = b.is_locked === 'TRUE';
+      const locked = String(b.is_locked || '').toUpperCase() === 'TRUE';
       const dateLabel = b.ngay_ve && b.ngay_ve !== b.ngay_di ? `${b.ngay_di} → ${b.ngay_ve}` : b.ngay_di;
       let dayTag = '';
       if (b.code_chuyen && codeGroups[b.code_chuyen] && codeGroups[b.code_chuyen].length > 1) {
@@ -2064,7 +2064,7 @@
     if (bkId) {
       const b = state.bookings.find(x => x.booking_id === bkId);
       if (!b) return;
-      if (b.is_locked === 'TRUE' && currentUser.role !== 'ADMIN') {
+      if (String(b.is_locked || '').toUpperCase() === 'TRUE' && currentUser.role !== 'ADMIN') {
         alert('Booking này đã bị khóa do Kế toán/Hóa đơn đã chốt!');
         return;
       }
