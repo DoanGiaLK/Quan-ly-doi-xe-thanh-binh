@@ -1361,7 +1361,7 @@
 <script>
   // ==================== CẤU HÌNH KẾT NỐI GITHUB PAGES <-> GOOGLE APPS SCRIPT ====================
   // Sau khi Deploy Apps Script Web App, anh có thể dán cố định URL vào DEFAULT_API_URL bên dưới (hoặc nhập ở mục ⚙️ trên màn hình đăng nhập)
-  const DEFAULT_API_URL = '';
+  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxQ2vChQBfGXkHfxuHJG6wfuamF2Sn_S4kxU3TtflPsljP4yd5UtBs7GCxFUxOzYQSnsA/exec';
   const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
   function getApiUrl() {
     return (localStorage.getItem('FLEET_API_URL') || DEFAULT_API_URL || '').trim();
